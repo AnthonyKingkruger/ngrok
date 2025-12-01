@@ -1,4 +1,4 @@
-name: FREE FRANCE RDP
+name: FREE FRANCE RDP (CHROME + FIREFOX)
 
 on:
   workflow_dispatch:
@@ -8,14 +8,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Install Desktop + XRDP
+    - name: Update Server
       run: |
         sudo apt update -y
+
+    - name: Install Desktop + XRDP
+      run: |
         sudo apt install xfce4 xfce4-goodies xorg dbus-x11 x11-xserver-utils -y
         sudo apt install xrdp -y
         sudo systemctl enable xrdp
         sudo systemctl restart xrdp
         echo "ubuntu:123456" | sudo chpasswd
+
+    - name: Install Chrome
+      run: |
+        wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+        sudo apt install -f ./google-chrome-stable_current_amd64.deb -y
+
+    - name: Install Firefox
+      run: |
+        sudo apt install firefox -y
 
     - name: Install Ngrok
       run: |
@@ -23,26 +35,26 @@ jobs:
         unzip ngrok-stable-linux-amd64.zip
         sudo mv ngrok /usr/local/bin
 
-    - name: Auth Ngrok
+    - name: Ngrok Auth
       env:
         NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
       run: |
         ngrok authtoken $NGROK_AUTH_TOKEN
 
-    - name: Start Ngrok Tunnel (RDP 3389)
+    - name: Start RDP Tunnel
       run: |
         nohup ngrok tcp 3389 --region eu &
         sleep 10
 
-    - name: Show RDP Login
+    - name: SHOW RDP DETAILS
       run: |
         echo "=============================================="
-        echo "         FREE FRANCE RDP IS READY!            "
+        echo "        FREE FRANCE RDP (CHROME READY)         "
         echo "----------------------------------------------"
         echo "USERNAME: ubuntu"
         echo "PASSWORD: 123456"
         echo "----------------------------------------------"
-        echo "Your RDP Address:"
+        echo "YOUR RDP LINK:"
         curl -s localhost:4040/api/tunnels | grep -o 'tcp://[^"]*'
         echo "=============================================="
         sleep 21600
