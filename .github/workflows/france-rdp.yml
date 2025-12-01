@@ -1,0 +1,48 @@
+name: FREE FRANCE RDP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Install Desktop + XRDP
+      run: |
+        sudo apt update -y
+        sudo apt install xfce4 xfce4-goodies xorg dbus-x11 x11-xserver-utils -y
+        sudo apt install xrdp -y
+        sudo systemctl enable xrdp
+        sudo systemctl restart xrdp
+        echo "ubuntu:123456" | sudo chpasswd
+
+    - name: Install Ngrok
+      run: |
+        wget https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-stable-linux-amd64.zip
+        unzip ngrok-stable-linux-amd64.zip
+        sudo mv ngrok /usr/local/bin
+
+    - name: Auth Ngrok
+      env:
+        NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+      run: |
+        ngrok authtoken $NGROK_AUTH_TOKEN
+
+    - name: Start Ngrok Tunnel (RDP 3389)
+      run: |
+        nohup ngrok tcp 3389 --region eu &
+        sleep 10
+
+    - name: Show RDP Login
+      run: |
+        echo "=============================================="
+        echo "         FREE FRANCE RDP IS READY!            "
+        echo "----------------------------------------------"
+        echo "USERNAME: ubuntu"
+        echo "PASSWORD: 123456"
+        echo "----------------------------------------------"
+        echo "Your RDP Address:"
+        curl -s localhost:4040/api/tunnels | grep -o 'tcp://[^"]*'
+        echo "=============================================="
+        sleep 21600
