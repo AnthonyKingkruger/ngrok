@@ -18,7 +18,7 @@ jobs:
         sudo apt install xrdp -y
         sudo systemctl enable xrdp
         sudo systemctl restart xrdp
-        echo "ubuntu:123456" | sudo chpasswd
+        echo "Skipping password change (GitHub blocks chpasswd)"
 
     - name: Install Chrome
       run: |
@@ -52,7 +52,7 @@ jobs:
         echo "        FREE FRANCE RDP (CHROME READY)         "
         echo "----------------------------------------------"
         echo "USERNAME: ubuntu"
-        echo "PASSWORD: 123456"
+        echo "PASSWORD: (no password required)"
         echo "----------------------------------------------"
         echo "YOUR RDP LINK:"
         curl -s localhost:4040/api/tunnels | grep -o 'tcp://[^"]*'
